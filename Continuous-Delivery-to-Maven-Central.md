@@ -28,26 +28,26 @@
 
         ssh-keygen -t rsa -b 4096 -C "anurag+atam4j@beancrunch.com"
 
-* Convert private key to .pem format
+* ~~Convert private key to .pem format~~ _No longer necessary_
     
         $ openssl rsa -in ~/.ssh/atam4j_id_rsa -outform pem > atam4j_id_rsa.pem
     
-* Encrypt .pem key
+* Encrypt key
     
-        $ openssl aes-256-cbc -in atam4j_id_rsa.pem -out atam4j_id_rsa.pem.enc -pass pass:******
+        $ openssl aes-256-cbc -in atam4j_id_rsa -out atam4j_id_rsa.enc -pass pass:******
     
 * Commit encrypted key to git
 
 * Add decryption command to .travis.yml
     
-        - openssl aes-256-cbc -pass pass:$PEM_ENCRYPTION_PASSWORD -in keys/atam4j_id_rsa.pem.enc -out ~/atam4j_id_rsa.pem -d
+        - openssl aes-256-cbc -pass pass:$PEM_ENCRYPTION_PASSWORD -in keys/atam4j_id_rsa.enc -out ~/atam4j_id_rsa -d
     
 * Update travis config to use pem for git push
     
         after_success:
         - eval "$(ssh-agent -s)" #start the ssh agent
-        - chmod 600 ~/atam4j_id_rsa.pem # this key should have push access
-        - ssh-add ~/atam4j_id_rsa.pem
+        - chmod 600 ~/atam4j_id_rsa # this key should have push access
+        - ssh-add ~/atam4j_id_rsa 
         - git remote add origin git@github.com:atam4j/atam4j.git
 
 * Ignore maven release plugin commits from travis - automatic builds
